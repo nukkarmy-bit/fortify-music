@@ -8,17 +8,62 @@
 <title>FORTIFY 2.0</title>
 
 <style>
+/* FORTIFY 2.0 - Bottom Navigation */
+body {
+  padding-bottom: 190px;
+}
+
+.tabs {
+  position: fixed;
+  z-index: 10;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(66px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+  background: #17151df5;
+  border-top: 1px solid #494052;
+  backdrop-filter: blur(20px);
+}
+
+.tabs button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  padding: 10px 2px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tabs button.active {
+  background: transparent;
+  color: var(--purple);
+}
+
+#mini {
+  bottom: calc(66px + env(safe-area-inset-bottom));
+  padding: 10px 14px;
+}
+
 :root {
-  color-scheme: dark;
+  color-scheme:dark;
   --bg:#100f14;
   --panel:#1b1921;
   --purple:#a78bfa;
   --muted:#aaa5b5;
+  --line:#393442;
 }
 * { box-sizing:border-box }
 body {
   margin:0;
-  padding:22px 16px 150px;
+  padding:22px 16px 140px;
   background:var(--bg);
   color:white;
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
@@ -27,123 +72,123 @@ header {
   display:flex;
   justify-content:space-between;
   align-items:center;
-  margin-bottom:25px;
+  margin-bottom:24px;
 }
-.logo { font-size:25px;font-weight:900;letter-spacing:2px }
-.logo span { color:var(--purple) }
-.subtitle { color:var(--muted);font-size:12px;margin-top:5px }
-h2 { font-size:20px;margin:25px 0 14px }
-.search {
-  display:flex;
-  gap:8px;
-  margin:20px 0;
-}
-input {
-  min-width:0;
-  flex:1;
-  padding:15px;
-  border:1px solid #393442;
-  border-radius:14px;
-  background:var(--panel);
-  color:white;
-  font-size:15px;
-  outline:none;
-}
+.logo {font-size:25px;font-weight:900;letter-spacing:2px}
+.logo span {color:var(--purple)}
+.subtitle {color:var(--muted);font-size:11px;margin-top:5px;letter-spacing:1px}
+h2 {font-size:20px;margin:25px 0 14px}
+h3 {font-size:16px;margin:20px 0 12px}
+button,input {font:inherit}
 button {
-  border:0;
-  border-radius:13px;
-  background:var(--purple);
-  color:#17121f;
-  padding:0 18px;
-  font-weight:800;
+  border:0;border-radius:13px;
+  background:var(--purple);color:#17121f;
+  padding:11px 16px;font-weight:800;
   cursor:pointer;
 }
-#status { color:var(--muted);font-size:13px;margin:15px 0 }
+input[type="text"],input[type="search"] {
+  min-width:0;flex:1;padding:14px;
+  border:1px solid var(--line);border-radius:14px;
+  background:var(--panel);color:white;outline:none;
+}
+.search {display:flex;gap:8px;margin:18px 0}
+.tabs {
+  display:flex;gap:8px;overflow-x:auto;
+  padding:3px 0 12px;scrollbar-width:none;
+}
+.tabs button {
+  white-space:nowrap;background:var(--panel);
+  color:var(--muted);padding:10px 15px;
+}
+.tabs button.active {background:var(--purple);color:#17121f}
+#status,.small-note {color:var(--muted);font-size:13px}
 .track {
-  display:flex;
-  align-items:center;
-  gap:13px;
-  padding:11px;
-  border-radius:15px;
-  background:var(--panel);
-  margin-bottom:10px;
-  cursor:pointer;
+  display:flex;align-items:center;gap:12px;
+  padding:11px;border-radius:15px;
+  background:var(--panel);margin-bottom:9px;
 }
 .track img {
-  width:58px;height:58px;
-  object-fit:cover;
-  border-radius:10px;
-  background:#302b3a;
+  width:56px;height:56px;object-fit:cover;
+  border-radius:10px;background:#302b3a;
 }
-.track-info { flex:1;min-width:0 }
+.track-info {flex:1;min-width:0;cursor:pointer}
 .track-info b {
-  display:block;
-  overflow:hidden;
-  white-space:nowrap;
-  text-overflow:ellipsis;
-}
-.track-info small { color:var(--muted) }
-.play-icon { color:var(--purple);font-size:22px }
-#mini {
-  position:fixed;
-  z-index:5;
-  bottom:0;left:0;right:0;
-  padding:12px 15px calc(12px + env(safe-area-inset-bottom));
-  background:#1c1923f5;
-  border-top:1px solid #494052;
-  backdrop-filter:blur(20px);
-  display:none;
-}
-.mini-inner {
-  display:flex;
-  align-items:center;
-  gap:12px;
-}
-#miniArt {
-  width:45px;height:45px;
-  object-fit:cover;border-radius:9px;
-}
-.mini-info { flex:1;min-width:0 }
-.mini-info b,.mini-info small {
   display:block;overflow:hidden;
-  white-space:nowrap;text-overflow:ellipsis;
+  white-space:nowrap;text-overflow:ellipsis;font-size:14px;
 }
-.mini-info small { color:var(--muted);margin-top:4px }
-.mini-controls { display:flex;gap:15px;align-items:center }
-.mini-controls button {
-  background:none;color:white;padding:5px;font-size:21px;
+.track-info small {display:block;color:var(--muted);margin-top:5px}
+.track-actions {display:flex;align-items:center;gap:5px}
+.icon-btn {background:transparent;color:white;padding:8px;font-size:19px}
+.fav-btn {color:var(--muted)}
+.fav-btn.selected {color:#f18ab5}
+.empty {
+  color:var(--muted);background:var(--panel);
+  padding:22px;border-radius:15px;text-align:center;font-size:13px;
 }
+.panel {background:var(--panel);padding:16px;border-radius:16px;margin:14px 0}
+.setting-row {
+  display:flex;justify-content:space-between;
+  align-items:center;gap:12px;margin:14px 0;
+}
+.setting-row label {font-size:13px;color:#e8e4ef}
+.setting-row input {width:48%;accent-color:var(--purple)}
+#mini {
+  position:fixed;z-index:5;bottom:0;left:0;right:0;
+  padding:11px 14px calc(11px + env(safe-area-inset-bottom));
+  background:#1c1923f5;border-top:1px solid #494052;
+  backdrop-filter:blur(20px);display:none;
+}
+.mini-inner {display:flex;align-items:center;gap:11px}
+#miniArt {
+  width:45px;height:45px;object-fit:cover;
+  border-radius:9px;background:#302b3a;
+}
+.mini-info {flex:1;min-width:0}
+.mini-info b,.mini-info small {
+  display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+.mini-info b {font-size:13px}
+.mini-info small {color:var(--muted);margin-top:4px;font-size:11px}
+.mini-controls {display:flex;gap:8px;align-items:center}
+.mini-controls button {background:none;color:white;padding:6px;font-size:20px}
 #fullPlayer {
-  display:none;
-  position:fixed;z-index:10;
-  inset:0;
-  padding:45px 25px calc(25px + env(safe-area-inset-bottom));
+  display:none;position:fixed;z-index:10;inset:0;
+  overflow-y:auto;
+  padding:45px 25px calc(30px + env(safe-area-inset-bottom));
   background:linear-gradient(160deg,#302440,#100f14 65%);
   text-align:center;
 }
 #closePlayer {
-  position:absolute;top:18px;left:18px;
+  position:absolute;top:17px;left:18px;
   background:#ffffff18;color:white;padding:10px 15px;
 }
 #fullArt {
-  width:min(75vw,330px);
-  aspect-ratio:1;
-  object-fit:cover;
-  border-radius:22px;
-  margin:65px auto 25px;
-  box-shadow:0 15px 50px #0008;
+  width:min(75vw,330px);aspect-ratio:1;
+  object-fit:cover;border-radius:22px;
+  margin:55px auto 25px;box-shadow:0 15px 50px #0008;
 }
-#fullTitle { font-size:22px;font-weight:800 }
-#fullArtist { color:var(--muted);margin-top:8px }
-#seek { width:100%;margin:30px 0 8px;accent-color:var(--purple) }
-.times { display:flex;justify-content:space-between;color:var(--muted);font-size:12px }
-.full-controls { display:flex;justify-content:center;align-items:center;gap:35px;margin:30px 0 }
-.full-controls button { background:none;color:white;font-size:27px;padding:8px }
+#fullTitle {font-size:22px;font-weight:800}
+#fullArtist {color:var(--muted);margin-top:8px}
+#seek {width:100%;margin:25px 0 8px;accent-color:var(--purple)}
+.times {display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.full-controls {
+  display:flex;justify-content:center;align-items:center;
+  gap:30px;margin:25px 0;
+}
+.full-controls button {background:none;color:white;font-size:26px;padding:8px}
 .full-controls #bigPlay {
   background:var(--purple);color:#17121f;
   width:65px;height:65px;border-radius:50%;font-size:25px;
 }
-footer { color:var(--muted);font-size:11px;text-align:center;margin-top:35px }
+.player-extra {display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.player-extra button {background:#ffffff18;color:white;font-size:12px}
+#queueList {margin-top:12px;text-align:left}
+.eq-band {display:flex;align-items:center;gap:8px;margin:12px 0}
+.eq-band span {width:48px;font-size:11px;color:var(--muted)}
+.eq-band input {flex:1;accent-color:var(--purple)}
+.eq-band output {width:35px;text-align:right;font-size:11px}
+footer {color:var(--muted);font-size:11px;text-align:center;margin:35px 0}
+.hidden {display:none!important}
 </style>
 </head>
 
@@ -156,22 +201,87 @@ footer { color:var(--muted);font-size:11px;text-align:center;margin-top:35px }
   </div>
 </header>
 
-<h2>Discover Music</h2>
+<nav class="tabs">
+  <button class="active" data-page="home">Home</button>
+  <button data-page="search">Search</button>
+  <button data-page="library">Library</button>
+  <button data-page="settings">Settings</button>
+</nav>
 
-<form class="search" id="searchForm">
-  <input id="query" placeholder="Cari lagu atau penyanyi..." autocomplete="off">
-  <button type="submit">Cari</button>
-</form>
+<main>
+  <section id="homePage">
+    <h2>Discover Music</h2>
+    <p class="small-note">Cari muzik kegemaran melalui Audius.</p>
+    <form class="search" id="homeSearch">
+      <input id="homeQuery" type="search" placeholder="Cari lagu atau penyanyi..." autocomplete="off">
+      <button type="submit">Cari</button>
+    </form>
+    <div id="homeStatus" class="small-note">Sedang menyediakan muzik...</div>
+    <div id="homeResults"></div>
+  </section>
 
-<div id="status">Sedang menyediakan muzik...</div>
-<div id="results"></div>
+  <section id="searchPage" class="hidden">
+    <h2>Search Music</h2>
+    <form class="search" id="searchForm">
+      <input id="query" type="search" placeholder="Tajuk lagu atau nama artis..." autocomplete="off">
+      <button type="submit">Cari</button>
+    </form>
+    <div id="status" class="small-note">Cari lagu melalui Audius.</div>
+    <div id="results"></div>
+  </section>
 
-<footer>FORTIFY 2.0 · AUDIO PLAYER</footer>
+  <section id="libraryPage" class="hidden">
+    <h2>Your Library</h2>
+    <h3>♥ Favorites</h3>
+    <div id="favoritesList"></div>
+    <h3>Recently Played</h3>
+    <div id="recentList"></div>
+    <h3>My Playlist</h3>
+    <form class="search" id="playlistForm">
+      <input id="playlistName" type="text" placeholder="Nama playlist...">
+      <button type="submit">Tambah</button>
+    </form>
+    <div id="playlistsList"></div>
+  </section>
+
+  <section id="settingsPage" class="hidden">
+    <h2>Settings</h2>
+    <div class="panel">
+      <h3>Audio Settings</h3>
+      <div class="setting-row">
+        <label for="volume">Volume</label>
+        <input id="volume" type="range" min="0" max="1" step="0.01" value="0.85">
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>10-Band Equalizer</h3>
+      <div id="equalizer"></div>
+      <button id="resetEQ" type="button">Reset Equalizer</button>
+    </div>
+
+    <div class="panel">
+      <h3>Sound Boost</h3>
+      <div class="setting-row"><label for="bassBoost">Bass Boost</label><input id="bassBoost" type="checkbox"></div>
+      <div class="setting-row"><label for="trebleBoost">Treble Boost</label><input id="trebleBoost" type="checkbox"></div>
+      <div class="setting-row"><label for="vocalBoost">Vocal Boost</label><input id="vocalBoost" type="checkbox"></div>
+      <p class="small-note">Kesan audio bergantung pada sokongan pelayar dan peranti.</p>
+    </div>
+
+    <div class="panel">
+      <h3>About FORTIFY</h3>
+      <p class="small-note">FORTIFY 2.0 · Audius Music Player</p>
+      <p class="small-note">YouTube tidak digunakan dalam versi ini.</p>
+    </div>
+  </section>
+</main>
+
+<footer>FORTIFY 2.0 · POWERED BY AUDIUS</footer>
 
 <div id="mini">
   <div class="mini-inner">
     <img id="miniArt" alt="">
-    <div class="mini-info">
+    <div class="mini-info" id="openFullPlayer">
       <b id="miniTitle">Tiada lagu</b>
       <small id="miniArtist">Audius</small>
     </div>
@@ -198,176 +308,618 @@ footer { color:var(--muted);font-size:11px;text-align:center;margin-top:35px }
     <button id="bigPlay">▶</button>
     <button id="fullNext">⏭</button>
   </div>
+  <div class="player-extra">
+    <button id="shuffleBtn">Shuffle: Off</button>
+    <button id="repeatBtn">Repeat: Off</button>
+    <button id="favoriteCurrent">♡ Favorite</button>
+    <button id="addQueue">+ Playlist</button>
+  </div>
+  <div id="queueList"></div>
 </section>
 
 <script>
 (() => {
-  const audio = new Audio();
-  audio.preload = "none";
+"use strict";
 
-  let tracks = [];
-  let current = -1;
+const $ = id => document.getElementById(id);
+const audio = new Audio();
+audio.preload = "none";
+audio.crossOrigin = "anonymous";
 
-  const $ = id => document.getElementById(id);
+let tracks = [];
+let current = -1;
+let shuffle = false;
+let repeat = false;
+let audioContext = null;
+let eqFilters = [];
+let bassFilter = null;
+let trebleFilter = null;
+let vocalFilter = null;
 
-  function time(seconds) {
-    if (!Number.isFinite(seconds)) return "0:00";
-    const m = Math.floor(seconds / 60);
-    const s = Math.floor(seconds % 60);
-    return `${m}:${String(s).padStart(2,"0")}`;
+function readStore(key, fallback) {
+  try {
+    const value = localStorage.getItem(key);
+    return value ? JSON.parse(value) : fallback;
+  } catch { return fallback; }
+}
+function saveStore(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+}
+
+let favorites = readStore("fortify_favorites", []);
+let recent = readStore("fortify_recent", []);
+let playlists = readStore("fortify_playlists", []);
+let eqValues = readStore("fortify_eq", Array(10).fill(0));
+let boosts = readStore("fortify_boosts", {
+  bass:false,treble:false,vocal:false
+});
+
+if (!Array.isArray(eqValues) || eqValues.length !== 10) {
+  eqValues = Array(10).fill(0);
+}
+
+const frequencies = [60,170,310,600,1000,3000,6000,8000,12000,16000];
+
+function formatTime(value) {
+  if (!Number.isFinite(value)) return "0:00";
+  return Math.floor(value/60) + ":" + String(Math.floor(value%60)).padStart(2,"0");
+}
+
+function normalizeTrack(track) {
+  const user = track.user || {};
+  return {
+    id:String(track.id || track.track_id || track.permalink || Math.random()),
+    title:track.title || track.name || "Unknown Track",
+    artist:track.artist || user.name || user.handle || "Unknown Artist",
+    artwork:track.artwork || track.artwork_url || track.cover_art ||
+      (track.thumbnail && track.thumbnail.url) ||
+      (user.profile_picture && (user.profile_picture["150x150"] || user.profile_picture["480x480"])) || "",
+    streamUrl:track.streamUrl || track.stream_url || track.stream || "",
+    duration:Number(track.duration || 0),
+    permalink:track.permalink || ""
+  };
+}
+
+function isFavorite(track) {
+  return favorites.some(item => String(item.id) === String(track.id));
+}
+
+function toggleFavorite(track) {
+  if (isFavorite(track)) {
+    favorites = favorites.filter(item => String(item.id) !== String(track.id));
+  } else {
+    favorites.unshift(track);
+  }
+  saveStore("fortify_favorites",favorites);
+  renderLibrary();
+  updateFavoriteButton();
+}
+
+function setImage(img,url) {
+  img.src = url || "";
+  img.onerror = () => {
+    img.onerror = null;
+    img.removeAttribute("src");
+  };
+}
+
+function makeTrackRow(track,index,container,onPlay) {
+  const row = document.createElement("div");
+  row.className = "track";
+
+  const img = document.createElement("img");
+  img.alt = "Album art";
+  setImage(img,track.artwork);
+
+  const info = document.createElement("div");
+  info.className = "track-info";
+
+  const title = document.createElement("b");
+  title.textContent = track.title;
+
+  const artist = document.createElement("small");
+  artist.textContent = track.artist;
+  info.append(title,artist);
+  info.addEventListener("click",onPlay);
+
+  const actions = document.createElement("div");
+  actions.className = "track-actions";
+
+  const fav = document.createElement("button");
+  fav.className = "icon-btn fav-btn" + (isFavorite(track) ? " selected" : "");
+  fav.textContent = isFavorite(track) ? "♥" : "♡";
+  fav.setAttribute("aria-label","Favorite");
+  fav.addEventListener("click",() => {
+    toggleFavorite(track);
+    fav.classList.toggle("selected",isFavorite(track));
+    fav.textContent = isFavorite(track) ? "♥" : "♡";
+  });
+
+  const play = document.createElement("button");
+  play.className = "icon-btn";
+  play.textContent = "▶";
+  play.setAttribute("aria-label","Play");
+  play.addEventListener("click",onPlay);
+
+  actions.append(fav,play);
+  row.append(img,info,actions);
+  container.appendChild(row);
+}
+
+async function searchMusic(query,target) {
+  const q = String(query || "").trim();
+  if (!q) return;
+
+  const status = target === "home" ? $("homeStatus") : $("status");
+  const results = target === "home" ? $("homeResults") : $("results");
+
+  status.textContent = "Sedang mencari lagu...";
+  results.replaceChildren();
+
+  try {
+    const response = await fetch("/api/music?q=" + encodeURIComponent(q));
+    if (!response.ok) throw new Error("Carian gagal");
+
+    const data = await response.json();
+    const raw = Array.isArray(data) ? data : (data.tracks || data.data || []);
+    const found = raw.map(normalizeTrack).filter(track => track.streamUrl);
+
+    tracks = found;
+
+    if (!found.length) {
+      status.textContent = "Tiada lagu dijumpai. Cuba carian lain.";
+      return;
+    }
+
+    status.textContent = found.length + " lagu dijumpai";
+    found.forEach((track,index) => {
+      makeTrackRow(track,index,results,() => playTrack(index));
+    });
+    renderQueue();
+  } catch (error) {
+    status.textContent = "Carian gagal. Semak sambungan API Audius.";
+  }
+}
+
+function renderLibrary() {
+  const favList = $("favoritesList");
+  const recentList = $("recentList");
+  favList.replaceChildren();
+  recentList.replaceChildren();
+
+  if (!favorites.length) {
+    favList.innerHTML = '<div class="empty">Belum ada lagu Favorite.</div>';
+  } else {
+    favorites.forEach(track => {
+      makeTrackRow(track,-1,favList,() => playStoredTrack(track));
+    });
   }
 
-  function artwork(track) {
-    return track.artwork || "";
+  if (!recent.length) {
+    recentList.innerHTML = '<div class="empty">Lagu dimainkan akan muncul di sini.</div>';
+  } else {
+    recent.forEach(track => {
+      makeTrackRow(track,-1,recentList,() => playStoredTrack(track));
+    });
   }
 
-  async function searchMusic(q) {
-    if (!q.trim()) return;
+  renderPlaylists();
+}
 
-    $("status").textContent = "Sedang mencari lagu...";
-    $("results").innerHTML = "";
+function playStoredTrack(track) {
+  tracks = [track];
+  playTrack(0);
+}
 
-    try {
-      const response = await fetch("/api/music?q=" + encodeURIComponent(q));
-      if (!response.ok) throw new Error("Carian gagal");
+function renderPlaylists() {
+  const area = $("playlistsList");
+  area.replaceChildren();
 
-      const data = await response.json();
-      tracks = data.tracks || [];
+  if (!playlists.length) {
+    area.innerHTML = '<div class="empty">Belum ada playlist.</div>';
+    return;
+  }
 
-      if (!tracks.length) {
-        $("status").textContent = "Tiada lagu dijumpai. Cuba carian lain.";
-        return;
+  playlists.forEach((playlist,index) => {
+    const box = document.createElement("div");
+    box.className = "panel";
+
+    const heading = document.createElement("h3");
+    heading.textContent = playlist.name + " · " + playlist.tracks.length + " lagu";
+
+    const playAll = document.createElement("button");
+    playAll.textContent = "Mainkan";
+    playAll.addEventListener("click",() => {
+      if (!playlist.tracks.length) return;
+      tracks = playlist.tracks.slice();
+      playTrack(0);
+    });
+
+    const add = document.createElement("button");
+    add.textContent = "Tambah lagu semasa";
+    add.style.marginLeft = "7px";
+    add.addEventListener("click",() => {
+      const track = tracks[current];
+      if (!track) return;
+      if (!playlist.tracks.some(t => String(t.id) === String(track.id))) {
+        playlist.tracks.push(track);
+        saveStore("fortify_playlists",playlists);
+        renderPlaylists();
       }
+    });
 
-      $("status").textContent = `${tracks.length} lagu dijumpai`;
+    const remove = document.createElement("button");
+    remove.textContent = "Padam";
+    remove.style.marginLeft = "7px";
+    remove.style.background = "#393442";
+    remove.style.color = "white";
+    remove.addEventListener("click",() => {
+      playlists.splice(index,1);
+      saveStore("fortify_playlists",playlists);
+      renderPlaylists();
+    });
 
-      tracks.forEach((track,index) => {
-        const item = document.createElement("div");
-        item.className = "track";
+    box.append(heading,playAll,add,remove);
+    area.appendChild(box);
+  });
+}
 
-        const img = document.createElement("img");
-        img.src = artwork(track);
-        img.alt = "Album art";
+function createPlaylist(event) {
+  if (event) event.preventDefault();
+  const name = $("playlistName").value.trim();
+  if (!name) return;
+  playlists.push({name,tracks:[]});
+  $("playlistName").value = "";
+  saveStore("fortify_playlists",playlists);
+  renderPlaylists();
+}
 
-        const info = document.createElement("div");
-        info.className = "track-info";
-
-        const title = document.createElement("b");
-        title.textContent = track.title;
-
-        const artist = document.createElement("small");
-        artist.textContent = track.artist;
-
-        const icon = document.createElement("span");
-        icon.className = "play-icon";
-        icon.textContent = "▶";
-
-        info.append(title,artist);
-        item.append(img,info,icon);
-        item.addEventListener("click",() => playTrack(index));
-
-        $("results").appendChild(item);
-      });
-
-    } catch (error) {
-      $("status").textContent = "Carian tidak berjaya. Cuba lagi.";
-    }
+function initAudioGraph() {
+  if (audioContext) {
+    if (audioContext.state === "suspended") audioContext.resume();
+    return;
   }
 
-  function updatePlayer() {
-    const track = tracks[current];
-    if (!track) return;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
 
-    $("mini").style.display = "block";
-    $("miniArt").src = artwork(track);
-    $("miniTitle").textContent = track.title;
-    $("miniArtist").textContent = track.artist;
+  try {
+    audioContext = new AudioContextClass();
+    const source = audioContext.createMediaElementSource(audio);
+    let previous = source;
 
-    $("fullArt").src = artwork(track);
-    $("fullTitle").textContent = track.title;
-    $("fullArtist").textContent = track.artist;
+    eqFilters = frequencies.map((frequency,index) => {
+      const filter = audioContext.createBiquadFilter();
+      filter.type = index === 0 ? "lowshelf" : index === 9 ? "highshelf" : "peaking";
+      filter.frequency.value = frequency;
+      filter.Q.value = 1;
+      previous.connect(filter);
+      previous = filter;
+      return filter;
+    });
+
+    bassFilter = audioContext.createBiquadFilter();
+    bassFilter.type = "lowshelf";
+    bassFilter.frequency.value = 100;
+    previous.connect(bassFilter);
+    previous = bassFilter;
+
+    trebleFilter = audioContext.createBiquadFilter();
+    trebleFilter.type = "highshelf";
+    trebleFilter.frequency.value = 8000;
+    previous.connect(trebleFilter);
+    previous = trebleFilter;
+
+    vocalFilter = audioContext.createBiquadFilter();
+    vocalFilter.type = "peaking";
+    vocalFilter.frequency.value = 2500;
+    vocalFilter.Q.value = 0.8;
+    previous.connect(vocalFilter);
+    previous = vocalFilter;
+
+    previous.connect(audioContext.destination);
+    applyEQ();
+  } catch (error) {
+    audioContext = null;
   }
+}
 
-  async function playTrack(index) {
-    const track = tracks[index];
-    if (!track || !track.streamUrl) return;
+function applyEQ() {
+  if (!audioContext) return;
+  eqFilters.forEach((filter,index) => {
+    filter.gain.value = Number(eqValues[index]) || 0;
+  });
+  if (bassFilter) bassFilter.gain.value = boosts.bass ? 5 : 0;
+  if (trebleFilter) trebleFilter.gain.value = boosts.treble ? 4 : 0;
+  if (vocalFilter) vocalFilter.gain.value = boosts.vocal ? 3 : 0;
+}
 
-    current = index;
+function buildEqualizer() {
+  const area = $("equalizer");
+  area.replaceChildren();
+
+  frequencies.forEach((frequency,index) => {
+    const row = document.createElement("div");
+    row.className = "eq-band";
+
+    const label = document.createElement("span");
+    label.textContent = frequency >= 1000 ? (frequency/1000) + "kHz" : frequency + "Hz";
+
+    const slider = document.createElement("input");
+    slider.type = "range";
+    slider.min = "-12";
+    slider.max = "12";
+    slider.step = "1";
+    slider.value = eqValues[index];
+
+    const output = document.createElement("output");
+    output.textContent = eqValues[index] + "dB";
+
+    slider.addEventListener("input",() => {
+      eqValues[index] = Number(slider.value);
+      output.textContent = slider.value + "dB";
+      saveStore("fortify_eq",eqValues);
+      applyEQ();
+    });
+
+    row.append(label,slider,output);
+    area.appendChild(row);
+  });
+}
+
+function updatePlayer() {
+  const track = tracks[current];
+  if (!track) return;
+
+  $("mini").style.display = "block";
+  setImage($("miniArt"),track.artwork);
+  $("miniTitle").textContent = track.title;
+  $("miniArtist").textContent = track.artist;
+  setImage($("fullArt"),track.artwork);
+  $("fullTitle").textContent = track.title;
+  $("fullArtist").textContent = track.artist;
+
+  updateFavoriteButton();
+  renderQueue();
+}
+
+async function playTrack(index) {
+  const track = tracks[index];
+  if (!track || !track.streamUrl) return;
+
+  current = index;
+  updatePlayer();
+  $("fullPlayer").style.display = "block";
+
+  try {
+    initAudioGraph();
     audio.src = track.streamUrl;
-    updatePlayer();
-    $("fullPlayer").style.display = "block";
+    audio.load();
+    await audio.play();
 
-    try {
-      await audio.play();
-      updateButtons();
-    } catch (error) {
-      $("status").textContent = "Lagu ini tidak dapat dimainkan. Cuba lagu lain.";
-    }
-  }
-
-  function updateButtons() {
-    const symbol = audio.paused ? "▶" : "Ⅱ";
-    $("miniPlay").textContent = symbol;
-    $("bigPlay").textContent = symbol;
-  }
-
-  function togglePlay() {
-    if (!audio.src) return;
-    if (audio.paused) audio.play().catch(() => {});
-    else audio.pause();
+    recent = [track,...recent.filter(t => String(t.id) !== String(track.id))].slice(0,20);
+    saveStore("fortify_recent",recent);
+    renderLibrary();
+    updateButtons();
+  } catch (error) {
+    $("status").textContent = "Lagu tidak dapat dimainkan. Cuba lagu lain.";
+    $("homeStatus").textContent = "Lagu tidak dapat dimainkan. Cuba lagu lain.";
     updateButtons();
   }
+}
 
-  function nextTrack() {
-    if (tracks.length) playTrack((current + 1) % tracks.length);
+function updateButtons() {
+  const symbol = audio.paused ? "▶" : "Ⅱ";
+  $("miniPlay").textContent = symbol;
+  $("bigPlay").textContent = symbol;
+}
+
+function togglePlay() {
+  if (!audio.src) return;
+  if (audio.paused) {
+    initAudioGraph();
+    audio.play().catch(() => {});
+  } else {
+    audio.pause();
+  }
+  updateButtons();
+}
+
+function nextTrack() {
+  if (!tracks.length) return;
+  if (repeat && current >= 0) {
+    playTrack(current);
+    return;
   }
 
-  function previousTrack() {
-    if (tracks.length) playTrack((current - 1 + tracks.length) % tracks.length);
+  let next;
+  if (shuffle && tracks.length > 1) {
+    do { next = Math.floor(Math.random()*tracks.length); }
+    while (next === current);
+  } else {
+    next = (current+1)%tracks.length;
+  }
+  playTrack(next);
+}
+
+function previousTrack() {
+  if (!tracks.length) return;
+  if (audio.currentTime > 3) {
+    audio.currentTime = 0;
+    return;
+  }
+  playTrack((current-1+tracks.length)%tracks.length);
+}
+
+function updateFavoriteButton() {
+  const track = tracks[current];
+  if (track) {
+    $("favoriteCurrent").textContent = isFavorite(track) ? "♥ Favorite" : "♡ Favorite";
+  }
+}
+
+function renderQueue() {
+  const area = $("queueList");
+  area.replaceChildren();
+
+  const heading = document.createElement("h3");
+  heading.textContent = "Playing Queue";
+  area.appendChild(heading);
+
+  if (!tracks.length) {
+    const empty = document.createElement("div");
+    empty.className = "small-note";
+    empty.textContent = "Queue kosong.";
+    area.appendChild(empty);
+    return;
   }
 
-  $("searchForm").addEventListener("submit",event => {
-    event.preventDefault();
-    searchMusic($("query").value);
+  tracks.forEach((track,index) => {
+    const row = document.createElement("div");
+    row.className = "track";
+    const info = document.createElement("div");
+    info.className = "track-info";
+    const title = document.createElement("b");
+    title.textContent = (index === current ? "▶ " : "") + track.title;
+    const artist = document.createElement("small");
+    artist.textContent = track.artist;
+    info.append(title,artist);
+    info.addEventListener("click",() => playTrack(index));
+    row.appendChild(info);
+    area.appendChild(row);
   });
+}
 
-  $("miniPlay").addEventListener("click",togglePlay);
-  $("bigPlay").addEventListener("click",togglePlay);
-  $("miniNext").addEventListener("click",nextTrack);
-  $("fullNext").addEventListener("click",nextTrack);
-  $("miniPrev").addEventListener("click",previousTrack);
-  $("fullPrev").addEventListener("click",previousTrack);
-
-  $("mini").addEventListener("click",event => {
-    if (!event.target.closest("button")) {
-      $("fullPlayer").style.display = "block";
-    }
+function showPage(page) {
+  ["home","search","library","settings"].forEach(name => {
+    $(name+"Page").classList.toggle("hidden",name !== page);
   });
-
-  $("closePlayer").addEventListener("click",() => {
-    $("fullPlayer").style.display = "none";
+  document.querySelectorAll(".tabs button").forEach(button => {
+    button.classList.toggle("active",button.dataset.page === page);
   });
+  if (page === "library") renderLibrary();
+}
 
-  $("seek").addEventListener("input",() => {
-    if (audio.duration) {
-      audio.currentTime = audio.duration * $("seek").value / 100;
-    }
+document.querySelectorAll(".tabs button").forEach(button => {
+  button.addEventListener("click",() => showPage(button.dataset.page));
+});
+
+$("homeSearch").addEventListener("submit",event => {
+  event.preventDefault();
+  const q = $("homeQuery").value.trim();
+  if (q) searchMusic(q,"home");
+});
+
+$("searchForm").addEventListener("submit",event => {
+  event.preventDefault();
+  searchMusic($("query").value,"search");
+});
+
+$("miniPlay").addEventListener("click",togglePlay);
+$("bigPlay").addEventListener("click",togglePlay);
+$("miniNext").addEventListener("click",nextTrack);
+$("fullNext").addEventListener("click",nextTrack);
+$("miniPrev").addEventListener("click",previousTrack);
+$("fullPrev").addEventListener("click",previousTrack);
+
+$("openFullPlayer").addEventListener("click",() => {
+  $("fullPlayer").style.display = "block";
+});
+$("miniArt").addEventListener("click",() => {
+  $("fullPlayer").style.display = "block";
+});
+$("closePlayer").addEventListener("click",() => {
+  $("fullPlayer").style.display = "none";
+});
+
+$("seek").addEventListener("input",() => {
+  if (Number.isFinite(audio.duration) && audio.duration > 0) {
+    audio.currentTime = audio.duration*Number($("seek").value)/100;
+  }
+});
+
+audio.addEventListener("timeupdate",() => {
+  if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+  $("seek").value = audio.currentTime/audio.duration*100;
+  $("currentTime").textContent = formatTime(audio.currentTime);
+  $("duration").textContent = formatTime(audio.duration);
+});
+
+audio.addEventListener("loadedmetadata",() => {
+  $("duration").textContent = formatTime(audio.duration);
+});
+audio.addEventListener("play",updateButtons);
+audio.addEventListener("pause",updateButtons);
+audio.addEventListener("ended",nextTrack);
+
+$("favoriteCurrent").addEventListener("click",() => {
+  const track = tracks[current];
+  if (track) toggleFavorite(track);
+});
+
+$("addQueue").addEventListener("click",() => {
+  const track = tracks[current];
+  if (!track) return;
+
+  if (!playlists.length) playlists.push({name:"My Playlist",tracks:[]});
+  const playlist = playlists[0];
+
+  if (!playlist.tracks.some(t => String(t.id) === String(track.id))) {
+    playlist.tracks.push(track);
+    saveStore("fortify_playlists",playlists);
+    renderPlaylists();
+    $("addQueue").textContent = "Added ✓";
+    setTimeout(() => $("addQueue").textContent = "+ Playlist",1300);
+  }
+});
+
+$("shuffleBtn").addEventListener("click",() => {
+  shuffle = !shuffle;
+  $("shuffleBtn").textContent = "Shuffle: " + (shuffle ? "On" : "Off");
+});
+
+$("repeatBtn").addEventListener("click",() => {
+  repeat = !repeat;
+  $("repeatBtn").textContent = "Repeat: " + (repeat ? "On" : "Off");
+});
+
+$("volume").addEventListener("input",() => {
+  audio.volume = Number($("volume").value);
+});
+
+$("bassBoost").checked = !!boosts.bass;
+$("trebleBoost").checked = !!boosts.treble;
+$("vocalBoost").checked = !!boosts.vocal;
+
+["bassBoost","trebleBoost","vocalBoost"].forEach(id => {
+  $(id).addEventListener("change",() => {
+    boosts = {
+      bass:$("bassBoost").checked,
+      treble:$("trebleBoost").checked,
+      vocal:$("vocalBoost").checked
+    };
+    saveStore("fortify_boosts",boosts);
+    applyEQ();
   });
+});
 
-  audio.addEventListener("timeupdate",() => {
-    if (!audio.duration) return;
-    $("seek").value = audio.currentTime / audio.duration * 100;
-    $("currentTime").textContent = time(audio.currentTime);
-    $("duration").textContent = time(audio.duration);
-  });
+$("resetEQ").addEventListener("click",() => {
+  eqValues = Array(10).fill(0);
+  saveStore("fortify_eq",eqValues);
+  buildEqualizer();
+  applyEQ();
+});
 
-  audio.addEventListener("play",updateButtons);
-  audio.addEventListener("pause",updateButtons);
-  audio.addEventListener("ended",nextTrack);
+$("playlistForm").addEventListener("submit",createPlaylist);
 
-  searchMusic("popular");
+audio.volume = 0.85;
+buildEqualizer();
+renderLibrary();
+searchMusic("popular","home");
+
 })();
 </script>
 
 </body>
 </html>
+
