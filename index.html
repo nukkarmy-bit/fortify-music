@@ -111,6 +111,20 @@ nav svg{display:block;margin:2px auto;width:23px;height:23px;fill:none;stroke:cu
 #art{border-radius:14px}
 #play.big{background:var(--text);color:var(--bg);border-radius:50%;width:68px;height:68px;font-size:26px}
 #lyrics p{font-size:22px;font-weight:700}
+#yt{animation:in .3s ease}
+#ytbar{display:flex;justify-content:center;align-items:center;gap:14px;padding:10px}
+#ytbar .ic{width:44px;height:44px}#ytbar .main{background:var(--text);color:var(--bg);border-radius:50%;width:56px;height:56px}
+#ytbar button:disabled{opacity:.35}#ytbar .m,#ytname{display:none}
+#yt.min{inset:auto;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:250px;z-index:15;padding:4px;border-radius:18px;background:#1b1b20;border:1px solid #a78bfa66;box-shadow:0 14px 40px #000c;overflow:visible}
+#yt.min .x,#yt.min>div>p{display:none}
+#yt.min #ytbox{width:240px;height:200px;aspect-ratio:auto}
+#yt.min #ytname{display:block;width:100%;min-height:30px;padding:0 8px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#yt.min #ytbar{gap:0;padding:0;justify-content:space-between}
+#yt.min #ytbar .m{display:block}#yt.min #ytbar .main{width:44px;height:44px}
+body.ytmin main{padding-bottom:430px}
+#ylyrics{position:relative;max-height:260px;overflow-y:auto;text-align:center}
+#ylyrics p{font-size:21px;font-weight:700;opacity:.4;transition:opacity .3s,color .3s}
+#ylyrics p.now{opacity:1;color:var(--acc)}
 </style>
 </head>
 <body>
@@ -148,9 +162,23 @@ nav svg{display:block;margin:2px auto;width:23px;height:23px;fill:none;stroke:cu
 </div></section>
 
 <section id="yt" hidden aria-label="YouTube player"><div>
-<div class="x"><button class="pill" id="ytclose">Close</button></div><p></p>
+<div class="x"><button class="pill" id="ytclose">⌄ Minimize</button></div><p></p>
 <div id="ytbox"></div>
-<div class="x"><h2 id="ytt"></h2><small id="ytc"></small><p id="yterr" role="status"></p><p><a id="ytlink" target="_blank" rel="noopener">Watch on YouTube</a></p><div class="row" id="ytsave"></div></div>
+<button id="ytname" aria-label="Open player"></button>
+<div id="ytbar">
+<button class="ic" id="ytprev" aria-label="Previous">⏮&#xFE0E;</button>
+<button class="ic main" id="ytplay" aria-label="Play or pause">▶&#xFE0E;</button>
+<button class="ic" id="ytnext" aria-label="Next">⏭&#xFE0E;</button>
+<button class="ic m" id="ytmax" aria-label="Expand player">⤢</button>
+<button class="ic m" id="ytx" aria-label="Close player">✕</button>
+</div>
+<div class="x"><h2 id="ytt"></h2><small id="ytc"></small><p id="yterr" role="status"></p><p><a id="ytlink" target="_blank" rel="noopener">Watch on YouTube</a></p><div class="row" id="ytsave"></div>
+<h2>Lyrics</h2><div id="ylyrics"></div>
+<details><summary>Add timed lyrics (LRC)</summary>
+<textarea id="ylrc" aria-label="LRC lyrics for this video" placeholder="[00:12.00]First line" spellcheck="false"></textarea>
+<div class="row"><button class="pill" id="ylsave">Save lyrics</button><label class="pill" style="padding:10px 15px">Import .lrc<input type="file" id="ylfile" accept=".lrc,.txt,text/plain" hidden></label></div>
+<small id="ylmsg" role="status"></small></details>
+<p><button class="pill" id="yteq">Equalizer</button></p><small>The equalizer changes Fortify demo songs only. YouTube does not let apps process its audio.</small></div>
 </div></section>
 <script>
 const $=s=>document.querySelector(s);
@@ -309,12 +337,12 @@ library(m){
   if(seg=='Originals')return rows(S);
   if(seg=='Albums')return groups('album');
   if(seg=='Artists')return groups('artist');
-  if(seg=='Favorites'){const d=el('div');d.append(rows(S.filter(s=>st.fav.includes(s.id))),...st.ytfav.map(v=>ytRow(v)));if(!st.fav.length&&!st.ytfav.length)d.append(el('p',null,'Tap ♡ on a song or video to save it here.'));return d}
+  if(seg=='Favorites'){const d=el('div');d.append(rows(S.filter(s=>st.fav.includes(s.id))),...st.ytfav.map(v=>ytRow(v,null,st.ytfav)));if(!st.fav.length&&!st.ytfav.length)d.append(el('p',null,'Tap ♡ on a song or video to save it here.'));return d}
   const d=el('div'),f=el('div','row'),n=el('input');n.type='text';n.placeholder='New playlist name';n.style.flex=1;
   f.append(n,el('button','pill','Create',()=>{const v=n.value.trim();if(v&&v!='__proto__'&&!Object.hasOwn(st.pl,v)){st.pl[v]=[];save();draw()}}));d.append(el('p'),f);
   for(const k in st.pl){
    const ids=st.pl[k],h=el('div','row');
-   h.append(el('h2',null,k),el('button','pill','Play',()=>{if(ids.length)playFrom(ids[0],ids);else if(st.yt[k]?.length)openYT(st.yt[k][0])}),el('button','pill','Delete',e=>{const b=e.target;if(b.textContent=='Delete')b.textContent='Tap again to delete';else{delete st.pl[k];delete st.yt[k];save();draw()}}));
+   h.append(el('h2',null,k),el('button','pill','Play',()=>{if(ids.length)playFrom(ids[0],ids);else if(st.yt[k]?.length)openYT(st.yt[k][0],st.yt[k])}),el('button','pill','Delete',e=>{const b=e.target;if(b.textContent=='Delete')b.textContent='Tap again to delete';else{delete st.pl[k];delete st.yt[k];save();draw()}}));
    d.append(h,ids.length?rows(ids.map(i=>S[i]),id=>{st.pl[k]=ids.filter(x=>x!=id);save();draw()}):el('p',null,'No Fortify songs yet. Open one and tap + to add it.'),ytList(k));
   }
   return d;
@@ -333,7 +361,7 @@ settings(m){
  m.append(pr,el('p'),eq,el('p'),f);
  if(active)m.append(el('p'),el('button','pill','Delete “'+active+'”',()=>{delete st.eq[active];save();draw()}));
  const b=el('div','row');for(const k in BOOST)b.append(el('button','pill'+(on[k]?' on':''),k+' Boost',()=>{on[k]=!on[k];save();if(ac)boosts[k].gain.value=on[k]?BOOST[k][2]:0;draw()}));
- m.append(el('h2',null,'Boosts'),b,el('h2',null,'Privacy'),el('button','pill','Delete saved YouTube data',()=>{st.yt={};st.ytfav=[];results=[];ytq='';note='';lastYT=null;save();draw()}),el('h2',null,'About'),el('p',null,'Created & Developed By zulamr1_'),el('p',null,'Demo songs are original instrumentals made by this app’s code, with generated artwork and invented artist names. Music videos are original animations drawn live in time with each song. Playback may pause when your iPhone locks.'));
+ m.append(el('h2',null,'Boosts'),b,el('h2',null,'Privacy'),el('button','pill','Delete saved YouTube data',()=>{closeYT();st.yt={};st.ytfav=[];st.ylrc={};ytQ=[];results=[];ytq='';note='';lastYT=null;save();draw()}),el('h2',null,'About'),el('p',null,'Created & Developed By zulamr1_'),el('p',null,'Demo songs are original instrumentals made by this app’s code, with generated artwork and invented artist names. Music videos are original animations drawn live in time with each song. Playback may pause when your iPhone locks.'));
 }};
 /* YouTube: official Data API for search, official IFrame player for playback */
 st.yt||={};st.ytfav||=[];
@@ -363,20 +391,78 @@ function loadApi(){
   const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{apiReady=null;s.remove();fail()};document.head.append(s);
  });
 }
-async function openYT(v){
- if(playing)toggle();
- closeYT();lastYT=v;miniBar();const turn=opened;
- $('#yt').hidden=false;$('#ytt').textContent=v.title||'YouTube video';$('#ytc').textContent=v.channel||'';
- $('#yterr').textContent='';$('#ytlink').href='https://www.youtube.com/watch?v='+v.id;saveButtons(v);
- try{await loadApi()}catch(e){$('#yterr').textContent='The YouTube player could not load.';return}
- if(turn!=opened)return;
- const slot=el('div');$('#ytbox').append(slot);
- ytp=new YT.Player(slot,{videoId:v.id,playerVars:{playsinline:1,autoplay:1,origin:location.origin},events:{onError:e=>{
-  $('#yterr').textContent=[101,150].includes(e.data)?'The owner does not allow this video to play outside YouTube. Use the link below.':'This video cannot be played here (YouTube error '+e.data+').';
- }}});
+let ytQ=[],ytReady=false,ylines=[],yline=-1;
+const ytIndex=()=>ytQ.findIndex(x=>x.id==lastYT?.id);
+function ytMin(min){
+ $('#yt').classList.toggle('min',min);document.body.classList.toggle('ytmin',min&&!$('#yt').hidden);
 }
-function closeYT(){opened++;if(ytp){ytp.destroy();ytp=null}$('#ytbox').replaceChildren();$('#yt').hidden=true}
-$('#ytclose').onclick=closeYT;
+function ytButtons(){
+ const on=ytReady&&ytp.getPlayerState()==1;
+ $('#ytplay').textContent=on?'❚❚':'▶\uFE0E';$('#ytnext').disabled=ytQ.length<2;
+}
+function ytError(text){$('#yterr').textContent=text;ytMin(false)}
+async function openYT(v,list){
+ if(playing)toggle();
+ if(list)ytQ=[...list];
+ if(!ytQ.some(x=>x.id==v.id))ytQ=[v];
+ const wasMin=!$('#yt').hidden&&$('#yt').classList.contains('min'),same=ytReady&&lastYT?.id==v.id;
+ if(video){video=false;place('inline')}
+ $('#np').classList.remove('open');
+ lastYT=v;$('#yt').hidden=false;ytMin(wasMin&&same?false:wasMin);
+ $('#ytt').textContent=$('#ytname').textContent=v.title||'YouTube video';$('#ytc').textContent=v.channel||'';
+ $('#yterr').textContent='';$('#ytlink').href='https://www.youtube.com/watch?v='+v.id;saveButtons(v);ytLyrics();miniBar();
+ if(same)return;
+ if(ytReady){ytp.loadVideoById(v.id);return ytButtons()}
+ if(ytp){ytp.destroy();ytp=null;$('#ytbox').replaceChildren()}
+ const turn=++opened;
+ try{await loadApi()}catch(e){ytError('The YouTube player could not load.');return}
+ if(turn!=opened)return;
+ const slot=el('div');$('#ytbox').replaceChildren(slot);
+ ytp=new YT.Player(slot,{videoId:lastYT.id,playerVars:{playsinline:1,autoplay:1,origin:location.origin},events:{
+  onReady:()=>{if(turn!=opened)return;ytReady=true;ytButtons()},
+  onStateChange:e=>{ytButtons();const i=ytIndex();if(e.data==0&&!document.hidden&&i>=0&&i<ytQ.length-1)openYT(ytQ[i+1])},
+  onError:e=>ytError([101,150].includes(e.data)?'The owner does not allow this video to play outside YouTube. Use the link below.':'This video cannot be played here (YouTube error '+e.data+').')
+ }});
+}
+function closeYT(){
+ opened++;ytReady=false;if(ytp){ytp.destroy();ytp=null}
+ $('#ytbox').replaceChildren();$('#yt').hidden=true;ytMin(false);
+}
+function ytStep(n){
+ if(!ytQ.length)return;
+ if(n<0&&ytReady&&ytp.getCurrentTime()>3)return ytp.seekTo(0,true);
+ openYT(ytQ[(ytIndex()+n+ytQ.length)%ytQ.length]);
+}
+$('#ytclose').onclick=()=>ytMin(true);
+$('#ytmax').onclick=$('#ytname').onclick=()=>ytMin(false);
+$('#ytx').onclick=()=>{closeYT();miniBar()};
+$('#ytprev').onclick=()=>ytStep(-1);$('#ytnext').onclick=()=>ytStep(1);
+$('#ytplay').onclick=()=>{if(ytReady)ytp.getPlayerState()==1?ytp.pauseVideo():ytp.playVideo()};
+$('#yteq').onclick=()=>{ytMin(true);$('nav [data-id=settings]').click()};
+
+/* Lyrics the listener supplies for a YouTube video */
+function ytLyrics(){
+ const text=(st.ylrc||{})[lastYT.id]||'';
+ ylines=parse(text);yline=-1;$('#ylrc').value=text;$('#ylmsg').textContent='';
+ $('#ylyrics').replaceChildren(...ylines.map(l=>el('p',null,l.words,()=>{if(ytReady)ytp.seekTo(l.t,true)})));
+ if(!ylines.length)$('#ylyrics').append(el('small',null,'No lyrics yet. Add an LRC file below to follow along.'));
+ $('#ylyrics').scrollTop=0;
+}
+function ytSaveLyrics(){
+ const text=$('#ylrc').value.replace(/\r/g,'');
+ if(!lastYT)return;
+ if(text.trim()&&!parse(text).length){$('#ylmsg').textContent='Not saved. Each line needs a time, such as [00:05.00].';return}
+ (st.ylrc||={})[lastYT.id]=text;save();ytLyrics();$('#ylmsg').textContent='Lyrics saved.';
+}
+$('#ylsave').onclick=ytSaveLyrics;
+$('#ylfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#ylrc').value=await f.text();e.target.value='';ytSaveLyrics()};
+setInterval(()=>{
+ if(!ytReady||!ylines.length||$('#yt').classList.contains('min'))return;
+ const t=ytp.getCurrentTime();let i=-1;while(i+1<ylines.length&&ylines[i+1].t<=t)i++;
+ if(i==yline)return;yline=i;
+ const box=$('#ylyrics'),all=box.children;[...all].forEach((e,n)=>e.classList.toggle('now',n==i));
+ if(all[i])box.scrollTo({top:all[i].offsetTop-box.clientHeight/2+all[i].offsetHeight/2,behavior:'smooth'});
+},250);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)ytp?.pauseVideo?.()});
 function saveButtons(v){
  const box=$('#ytsave'),n=el('input'),add=name=>{
@@ -390,14 +476,18 @@ function saveButtons(v){
  const heart=el('button','pill'+(isFav(v)?' on':''),isFav(v)?'♥\uFE0E In Favorites':'♡ Add to Favorites',()=>{likeYT(v);saveButtons(v)});
  box.replaceChildren(heart,...Object.keys(st.pl).map(k=>el('button','pill','Save to '+k,()=>add(k))),n,el('button','pill','Create and save',()=>add(n.value.trim())));
 }
-function ytRow(v,remove){
- const r=el('div','song'),m=el('button','meta',null,()=>openYT(v)),t=el('span');
+function ytRow(v,remove,list){
+ const r=el('div','song'),m=el('button','meta',null,()=>openYT(v,list)),t=el('span');
  if(v.thumb){const i=el('img','thumb');i.src=v.thumb;i.alt='';i.style.cssText='width:120px;height:auto';m.append(i)}
  t.append(el('b',null,v.title||'Saved YouTube video'),el('small',null,v.channel||'YouTube'));m.append(t);const f=el('button','ic',isFav(v)?'♥\uFE0E':'♡',()=>likeYT(v));f.setAttribute('aria-label','Favorite');r.append(m,f);
  if(remove){const x=el('button','ic','✕',remove);x.setAttribute('aria-label','Remove video');r.append(x)}
  return r;
 }
-function ytList(k){const d=el('div');d.append(...(Object.hasOwn(st.yt,k)?st.yt[k]:[]).map(v=>ytRow(v,()=>{st.yt[k]=st.yt[k].filter(x=>x.id!=v.id);save();draw()})));return d}
+function ytList(k){
+ const d=el('div'),list=Object.hasOwn(st.yt,k)?st.yt[k]:[];
+ if(list.length)d.append(el('button','pill','Play videos',()=>openYT(list[0],list)));
+ d.append(...list.map(v=>ytRow(v,()=>{st.yt[k]=list.filter(x=>x.id!=v.id);save();draw()},list)));return d;
+}
 /* Stored YouTube details are refreshed or dropped after 30 days */
 async function refresh(){
  const old=[...Object.values(st.yt).flat(),...st.ytfav].filter(v=>v.title&&Date.now()-v.at>2592e6);
@@ -415,8 +505,8 @@ function searchBar(){
  f.append(q,el('button','pill on','Search',go));return f;
 }
 function ytCard(v){
- const d=el('div','vcard'),b=el('button','card'),i=el('img'),r=ytRow(v);b.style.width='100%';
- i.src=v.thumb;i.alt=v.title;r.querySelector(".thumb")?.remove();b.append(i);b.onclick=()=>openYT(v);d.append(b,r);return d;
+ const d=el('div','vcard'),b=el('button','card'),i=el('img'),r=ytRow(v,null,results);b.style.width='100%';
+ i.src=v.thumb;i.alt=v.title;r.querySelector(".thumb")?.remove();b.append(i);b.onclick=()=>openYT(v,results);d.append(b,r);return d;
 }
 V.search=m=>{
  loadApi().catch(()=>{});
@@ -437,7 +527,7 @@ function miniBar(){
  i.src=yt?lastYT.thumb||s.art:s.art;i.alt='';t.append(el('b',null,yt?lastYT.title||'YouTube video':s.title),el('small',null,yt?lastYT.channel||'YouTube':s.artist));m.append(i,t);
  const p=el('button','ic',playing?'❚❚':'▶\uFE0E',yt?openIt:toggle);p.setAttribute('aria-label',yt?'Open video':'Play or pause');
  const n=el('button','ic','⏭\uFE0E',()=>step(1));n.setAttribute('aria-label','Next');
- $('#mini').hidden=false;$('#mini').replaceChildren(m,p,...(yt?[]:[n]));
+ $('#mini').hidden=!$('#yt').hidden;$('#mini').replaceChildren(m,p,...(yt?[]:[n]));
 }
 function ui(){
  $('#np').classList.toggle('playing',playing);$('#play').textContent=playing?'❚❚':'▶\uFE0E';
